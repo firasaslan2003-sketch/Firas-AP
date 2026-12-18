@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>فراس.Ap - بوابة الذكاء الاصطناعي</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: rgba(20, 29, 47, 0.88);
+      --gold: #f59e0b;
+      --gold-glow: rgba(245, 158, 11, 0.35);
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, #090d16 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    #lockScreen {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.5s ease;
+    }
+    .lock-card {
+      width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(245, 158, 11, 0.08);
+    }
+    .logo-badge {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px var(--gold-glow);
+    }
+    .logo-badge svg {
+      width: 38px;
+      height: 38px;
+      fill: #fff;
+    }
+    .brand-title {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(to left, #fcd34d, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+    .input-box {
+      margin-bottom: 18px;
+    }
+    .input-box input {
+      width: 100%;
+      padding: 16px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 1px;
+      outline: none;
+      transition: 0.3s;
+    }
+    .input-box input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+    .btn-activate {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px var(--gold-glow);
+      transition: 0.2s;
+    }
+    .btn-activate:active {
+      transform: scale(0.97);
+    }
+    #lockStatus {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #f87171;
+      min-height: 20px;
+    }
+    .copyright {
+      margin-top: 28px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .copyright span {
+      color: var(--gold);
+      font-weight: bold;
+    }
+    #mainApp {
+      display: none;
+      width: 100%;
+      max-width: 500px;
+      padding: 20px;
+      min-height: 100vh;
+      flex-direction: column;
+      animation: fadeIn 0.4s ease;
+    }
+    .status-banner {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .info-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .info-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .info-value {
+      font-size: 13px;
+      font-weight: bold;
+      color: #fcd34d;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-logout:active {
+      background: rgba(239, 68, 68, 0.3);
+      transform: scale(0.96);
+    }
+    .app-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .app-header h1 {
+      font-size: 22px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .app-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .tools-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tool-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .tool-card:active {
+      transform: scale(0.98);
+    }
+    .tool-card.fastimg {
+      border-right: 4px solid var(--cyan);
+    }
+    .tool-card.chatgpt {
+      border-right: 4px solid var(--emerald);
+    }
+    .tool-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fastimg .tool-icon {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.2));
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: #22d3ee;
+    }
+    .chatgpt .tool-icon {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+    .tool-icon svg {
+      width: 30px;
+      height: 30px;
+    }
+    .tool-details {
+      flex: 1;
+    }
+    .tool-details h3 {
+      font-size: 17px;
+      margin-bottom: 5px;
+      color: #fff;
+    }
+    .tool-details p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .arrow-icon {
+      color: var(--text-muted);
+      font-size: 20px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+      </div>
+      <div class="brand-title">فراس.Ap</div>
+      <div class="brand-sub">بوابة الذكاء الاصطناعي الاحترافية</div>
+      <div class="input-box">
+        <input type="text" id="codeInput" placeholder="أدخل كود التفعيل الخاص بك" autocomplete="off">
+      </div>
+      <button class="btn-activate" id="activateBtn" onclick="verifyCode()">تفعيل والدخول للتطبيق</button>
+      <div id="lockStatus"></div>
+    </div>
+    <div class="copyright">جميع الحقوق محفوظة &copy; 2026 <span>فراس.Ap</span></div>
+  </div>
+  <div id="mainApp">
+    <div class="status-banner">
+      <div class="info-group">
+        <span class="info-label">الكود المفعّل</span>
+        <span class="info-value" id="displayCode">---</span>
+      </div>
+      <div class="info-group">
+        <span class="info-label">المدة المتبقية</span>
+        <span class="info-value" id="displayDuration">---</span>
+      </div>
+      <button class="btn-logout" onclick="logoutApp()">تسجيل الخروج</button>
+    </div>
+
+    <div class="app-header">
+      <h1>استوديو فراس.Ap</h1>
+      <p>اضغط على الأداة لفتحها مباشرة داخل التطبيق</p>
+    </div>
+
+    <div class="tools-grid">
+      <div class="tool-card fastimg" onclick="openService('https://fastimg.ai')">
+        <div class="tool-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+        <div class="tool-details">
+          <h3>FastImg AI (توليد وتعديل الصور)</h3>
+          <p>توليد صور من نص وتعديل الصور بلا حدود وبدون حساب</p>
+        </div>
+        <div class="arrow-icon">❮</div>
+      </div>
+
+      <div class="tool-card chatgpt" onclick="openService('https://chatgpt.com')">
+        <div class="tool-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <div class="tool-details">
+          <h3>ChatGPT (شات جي بي تي)</h3>
+          <p>المساعد الذكي للمحادثة وكتابة الأوصاف والصور</p>
+        </div>
+        <div class="arrow-icon">❮</div>
+      </div>
+    </div>
+
+    <div class="copyright" style="text-align:center; margin-top:auto; padding-top:24px;">
+      جميع الحقوق محفوظة &copy; 2026 <span>فراس.Ap</span>
+    </div>
+  </div>
+
+  <script>
+    const _db = ["ht", "tps://", "firas-ap-default-rtdb", ".", "europe-west1", ".", "firebasedatabase.app"].join("");
+
+    function getDeviceId() {
+      const raw = [
+        navigator.userAgent,
+        screen.width,
+        screen.height,
+        screen.colorDepth,
+        navigator.hardwareConcurrency || "4",
+        navigator.deviceMemory || "4",
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+      ].join("|");
+
+      let hash1 = 0x811c9dc5;
+      let hash2 = 0x01000193;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw.charCodeAt(i);
+        hash1 ^= c;
+        hash1 = Math.imul(hash1, 0x01000193);
+        hash2 ^= c;
+        hash2 = Math.imul(hash2, 0x85ebca6b);
+      }
+      return "FAP-" + (hash1 >>> 0).toString(16).toUpperCase() + "-" + (hash2 >>> 0).toString(16).toUpperCase();
+    }
+
+    async function getRealServerTime() {
+      try {
+        const res = await fetch(`${_db}/.info/serverTimeOffset.json`);
+        const offset = await res.json();
+        return Date.now() + (typeof offset === "number" ? offset : 0);
+      } catch (e) {
+        const headRes = await fetch(`${_db}/codes.json`, { method: "HEAD" });
+        const dateHeader = headRes.headers.get("Date");
+        return dateHeader ? new Date(dateHeader).getTime() : Date.now();
+      }
+    }
+
+    window.addEventListener("load", async () => {
+      const savedKeyId = localStorage.getItem("_fap_key_id");
+      const savedCode = localStorage.getItem("_fap_code");
+      if (savedKeyId && savedCode) {
+        document.getElementById("codeInput").value = savedCode;
+        await verifyCode();
+      }
+    });
+
+    async function verifyCode() {
+      const inputVal = document.getElementById("codeInput").value.trim();
+      const statusEl = document.getElementById("lockStatus");
+      const btn = document.getElementById("activateBtn");
+
+      if (!inputVal) {
+        statusEl.innerText = "يرجى إدخال كود التفعيل أولاً";
+        return;
+      }
+
+      statusEl.style.color = "#fcd34d";
+      statusEl.innerText = "جاري التحقق من الكود والوقت...";
+      btn.disabled = true;
+
+      try {
+        const [realNow, res] = await Promise.all([
+          getRealServerTime(),
+          fetch(`${_db}/codes.json`)
+        ]);
+
+        if (Math.abs(Date.now() - realNow) > 120000) {
+          statusEl.style.color = "#f87171";
+          statusEl.innerText = "خطأ: يرجى ضبط وقت وتاريخ الهاتف على (تلقائي) للمتابعة!";
+          btn.disabled = false;
+          return;
+        }
+
+        const codesData = await res.json();
+        if (!codesData) throw new Error("قاعدة البيانات فارغة");
+
+        let matchedKey = null;
+        let matchedObj = null;
+
+        for (const [key, item] of Object.entries(codesData)) {
+          if (item && item.code === inputVal) {
+            matchedKey = key;
+            matchedObj = item;
+            break;
+          }
+        }
+
+        if (!matchedObj || matchedObj.active === false) {
+          statusEl.style.color = "#f87171";
+          statusEl.innerText = "الكود غير صحيح أو تم إيقافه!";
+          localStorage.removeItem("_fap_key_id");
+          localStorage.removeItem("_fap_code");
+          btn.disabled = false;
+          return;
+        }
+
+        const myDevice = getDeviceId();
+
+        if (matchedObj.device && matchedObj.device !== "" && matchedObj.device !== myDevice) {
+          statusEl.style.color = "#f87171";
+          statusEl.innerText = "هذا الكود مقفل ومستخدم على جهاز آخر!";
+          btn.disabled = false;
+          return;
+        }
+
+        let expiresTime = matchedObj.expires || 0;
+
+        if (!matchedObj.device || matchedObj.device === "" || expiresTime === 0) {
+          const daysCount = matchedObj.days || 7;
+          expiresTime = realNow + (daysCount * 24 * 60 * 60 * 1000);
+
+          await fetch(`${_db}/codes/${matchedKey}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              device: myDevice,
+              expires: expiresTime
+            })
+          });
+        }
+
+        if (realNow > expiresTime) {
+          statusEl.style.color = "#f87171";
+          statusEl.innerText = "انتهت صلاحية هذا الكود! يرجى تجديد الاشتراك.";
+          localStorage.removeItem("_fap_key_id");
+          localStorage.removeItem("_fap_code");
+          btn.disabled = false;
+          return;
+        }
+
+        localStorage.setItem("_fap_key_id", matchedKey);
+        localStorage.setItem("_fap_code", inputVal);
+
+        unlockApp(inputVal, expiresTime, matchedObj.days, realNow);
+
+      } catch (err) {
+        statusEl.style.color = "#f87171";
+        statusEl.innerText = "تعذر الاتصال بالسيرفر، تأكد من الإنترنت.";
+        btn.disabled = false;
+      }
+    }
+
+    function unlockApp(codeText, expiresTimestamp, totalDays, serverNow) {
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("mainApp").style.display = "flex";
+      document.getElementById("displayCode").innerText = codeText;
+
+      if (totalDays >= 3650) {
+        document.getElementById("displayDuration").innerText = "مدى الحياة ∞";
+      } else {
+        const diff = expiresTimestamp - serverNow;
+        const daysLeft = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hoursLeft = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        document.getElementById("displayDuration").innerText = `${daysLeft} يوم و ${hoursLeft} ساعة`;
+      }
+    }
+
+    function logoutApp() {
+      localStorage.removeItem("_fap_key_id");
+      localStorage.removeItem("_fap_code");
+      document.getElementById("codeInput").value = "";
+      document.getElementById("lockStatus").innerText = "";
+      document.getElementById("activateBtn").disabled = false;
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("lockScreen").style.display = "flex";
+    }
+
+    function openService(url) {
+      window.location.href = url;
+    }
+  </script>
+</body>
+</html>
