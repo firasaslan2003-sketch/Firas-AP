@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استوديو الصور الذكي</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; padding: 16px; text-align: center; margin: 0; }
+        .container { max-width: 500px; margin: auto; }
+        .card { background: #1e293b; padding: 18px; border-radius: 14px; margin-bottom: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h2 { color: #38bdf8; margin-bottom: 20px; }
+        h3 { margin-top: 0; font-size: 17px; color: #e2e8f0; }
+        input, textarea, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid #334155; box-sizing: border-box; font-size: 15px; }
+        textarea, input { background: #0f172a; color: white; }
+        button { background: #2563eb; color: white; font-weight: bold; border: none; cursor: pointer; transition: 0.2s; }
+        button:active { transform: scale(0.98); background: #1d4ed8; }
+        #downloadBtn { background: #10b981; display: none; margin-top: 12px; text-decoration: none; padding: 12px; border-radius: 10px; color: white; font-weight: bold; }
+        img { max-width: 100%; border-radius: 12px; margin-top: 15px; display: none; border: 2px solid #334155; }
+        #status { color: #fbbf24; margin-top: 12px; font-size: 14px; direction: ltr; word-break: break-word; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>استوديو الصور الذكي</h2>
+
+    <!-- 1. نص إلى صورة -->
+    <div class="card">
+        <h3>1. توليد صورة من نص (Text to Image)</h3>
+        <textarea id="txtPrompt" rows="2" placeholder="اكتب وصف الصورة بالإنجليزية (مثلاً: A cute white cat)"></textarea>
+        <button onclick="generateImage()">توليد الصورة</button>
+    </div>
+
+    <!-- 2. صورة إلى صورة -->
+    <div class="card">
+        <h3>2. تعديل صورة (Image to Image)</h3>
+        <input type="file" id="imgUpload" accept="image/*">
+        <textarea id="imgPrompt" rows="2" placeholder="اكتب التعديل بالإنجليزية (مثلاً: Make the background a beach)"></textarea>
+        <button onclick="editImage()">تعديل الصورة</button>
+    </div>
+
+    <div id="status"></div>
+    <img id="resultImg" alt="النتيجة">
+    <a id="downloadBtn" download="ai-image.png">تحميل الصورة إلى الهاتف</a>
+</div>
+
+<script>
+    // ضع مفتاحك هنا (يفضل مفتاح يبدأ بـ AIzaSy من Google AI Studio)
+    const API_KEY = "AQ.Ab8RN6JSf9Wc5ROl-bgDefTDd1CZheko4g7xEFrm3L4O26t2DQ"; 
+    
+    // تجميع رابط الخادم بأمان لمنع أي اختصار تلقائي
+    const part1 = "https://generativelanguage";
+    const part2 = "about:sanitized";
+    const model = "gemini-2.0-flash-exp-image-generation:generateContent";
+    const API_URL = part1 + part2 + model + "?key=" + API_KEY;
+
+    const statusDiv = document.getElementById('status');
+    const resultImg = document.getElementById('resultImg');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    async function generateImage() {
+        const prompt = document.getElementById('txtPrompt').value.trim();
+        if (!prompt) return alert("يرجى كتابة وصف الصورة أولاً");
+        
+        resetUI("جاري توليد الصورة... يرجى الانتظار");
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+                })
+            });
+            const data = await response.json();
+            handleResponse(data);
+        } catch (error) {
+            statusDiv.innerText = "خطأ في الاتصال: " + error.message;
+        }
+    }
+
+    async function editImage() {
+        const fileInput = document.getElementById('imgUpload');
+        const prompt = document.getElementById('imgPrompt').value.trim();
+        if (!fileInput.files[0] || !prompt) return alert("يرجى اختيار صورة وكتابة التعديل المطلوب");
+
+        resetUI("جاري تعديل الصورة... يرجى الانتظار");
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+            const base64Data = reader.result.split(',')[1];
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [
+                                { text: prompt },
+                                { inlineData: { mimeType: file.type, data: base64Data } }
+                            ]
+                        }],
+                        generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+                    })
+                });
+                const data = await response.json();
+                handleResponse(data);
+            } catch (error) {
+                statusDiv.innerText = "خطأ في الاتصال: " + error.message;
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function resetUI(msg) {
+        statusDiv.innerText = msg;
+        resultImg.style.display = "none";
+        downloadBtn.style.display = "none";
+    }
+
+    function handleResponse(data) {
+        if (data.error) {
+            statusDiv.innerText = "API Error: " + data.error.message;
+            return;
+        }
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        const imgPart = parts.find(p => p.inlineData);
+        if (imgPart) {
+            const imgSrc = `data:${imgPart.inlineData.mimeType};base64,${imgPart.inlineData.data}`;
+            resultImg.src = imgSrc;
+            resultImg.style.display = "block";
+            downloadBtn.href = imgSrc;
+            downloadBtn.style.display = "block";
+            statusDiv.innerText = "تم بنجاح!";
+        } else {
+            statusDiv.innerText = "لم يتم إرجاع صورة. تأكد من صلاحية المفتاح.";
+        }
+    }
+</script>
+
+</body>
+</html>
